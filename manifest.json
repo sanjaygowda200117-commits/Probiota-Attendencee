@@ -1,21 +1,20 @@
 {
-  "name": "Probiota Innovations - Attendance Portal",
+  "name": "Probiota Attendance",
   "short_name": "Probiota",
-  "start_url": "/",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0e7a3d",
+  "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icon-512.png",
+      "src": "icon-192.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
