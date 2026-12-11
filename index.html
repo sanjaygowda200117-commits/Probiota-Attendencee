@@ -25,27 +25,40 @@ select option{color:#0A1628}
 </head>
 <body>
 <div class="app">
-<div class="brand"><h1>PROBI<span>O</span>TA</h1><h2>INNOVATIONS</h2><p>SCIENCE-LED. QUALITY DRIVEN.</p><p style="color:#E8E0D0;margin-top:8px">Koorgalli Industrial Area, Mysuru | Mon-Sat 9:30 AM - 6:00 PM</p></div>
+<div class="brand"><h1>PROBI<span>O</span>TA</h1><h2>INNOVATIONS</h2><p>SCIENCE-LED. QUALITY DRIVEN.</p></div>
+
+<!-- MANAGER APPROVAL PAGE - WhatsApp Link inda open aagutthe -->
+<div id="managerApprovalPage" class="hidden">
+<div class="card" style="text-align:center"><h3>Leave Approval - Manager Only</h3>
+<div id="managerApprovalDetails" style="text-align:left;margin-top:12px;background:rgba(0,0,0,.3);border-radius:14px;padding:12px;line-height:1.8"></div>
+<button class="btn" id="managerApproveBtn" style="background:#22C55E;color:#fff">✅ APPROVE LEAVE</button>
+<button class="btn" id="managerRejectBtn" style="background:#DC2626;color:#fff">❌ REJECT LEAVE</button>
+<p id="managerApprovalResult" style="margin-top:12px;color:#22C55E;font-weight:700"></p>
+<p style="font-size:11px;color:#94A3B8;margin-top:8px">Approve madidmele WhatsApp open aagutthe - SEND press madi. Portal nalli 5 sec nalli automatic Approved aagutthe.</p>
+</div></div>
+
 <div id="loginPage"><div class="card"><h3>Welcome Back</h3>
 <select id="empSelect" onchange="fillEmp()"><option value="">Select Your Name</option><option value="Sanjay|PRO001|15000|Operation Executive">Sanjay - Operation Executive</option><option value="Keerthi|PRO002|21000|Scientist">Keerthi - Scientist</option><option value="Sopna|PRO003|13000|Office Cleaner">Sopna - Office Cleaner</option><option value="Laxman|PRO004|2000|Staff">Laxman - Staff</option></select>
 <input id="empName" readonly placeholder="Name"><input id="empId" readonly placeholder="ID"><input id="empRole" readonly placeholder="Role">
 <input id="userPin" type="password" placeholder="Enter Your PIN">
 <button class="btn btn-in" onclick="loginEmployee()">Login</button>
-</div></div>
+<div style="text-align:center;margin-top:10px;font-size:12px;color:#94A3B8;cursor:pointer;text-decoration:underline" onclick="showAdminLogin()">Admin Access</div></div>
+<div class="card hidden" id="adminLoginCard"><h3>Admin Access</h3><input id="adminName" readonly placeholder="Name"><input id="adminId" readonly placeholder="ID"><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn btn-in" onclick="loginAdmin()">Login As Admin</button></div></div>
+
 <div id="dash" class="hidden">
-<div class="card"><h3>Salary Overview</h3><h2>Rs. <span id="payable">0</span></h2><p>Payable This Month | Per Day Rs. <span id="perDay">0</span></p><p><span id="salName">Sanjay</span> - Monthly Rs. <span id="salMonthly">0</span> | Late Cut Rs. <span id="lateCut">0</span> | Earned Leave Cut Rs. <span id="earnedCut">0</span></p>
-<div class="row"><span>Present</span><b><span id="present">0</span> Days</b></div><div class="row"><span>Absent</span><b><span id="absent">0</span> Days</b></div><div class="row"><span>Earned Leave (Approved)</span><b><span id="earnedDays">0</span> Days</b></div>
-<button class="btn btn-out" onclick="checkIn()">Check In</button><button class="btn btn-out" onclick="checkOut()">Check-Out</button>
-</div>
-<div class="card"><h3>Leave Request</h3><p id="leaveStatusMsg">Earned Leave ge Salary Cut aagutthe.</p>
+<div class="card"><h3>Salary Overview</h3><h2>Rs. <span id="payable">0</span></h2><p>Payable This Month | Per Day Rs. <span id="perDay">0</span></p><p><span id="salName">Sanjay</span> - Monthly Rs. <span id="salMonthly">0</span> | Earned Leave Cut Rs. <span id="earnedCut">0</span></p>
+<div class="row"><span>Present</span><b><span id="present">0</span> Days</b></div><div class="row"><span>Earned Leave (Approved)</span><b><span id="earnedDays">0</span> Days</b></div>
+<button class="btn btn-out" onclick="checkIn()">Check In</button><button class="btn btn-out" onclick="checkOut()">Check-Out</button></div>
+<div class="card"><h3>Leave Request</h3><p id="leaveStatusMsg">Apply madi, Manager ge direct WhatsApp hogutthe. Manager Approve madidre Portal nalli auto Approved aagutthe.</p>
 <label>From Date</label><input type="date" id="leaveFrom"><label>To Date</label><input type="date" id="leaveTo">
 <label>Leave Type</label>
 <select id="leaveType"><option>Casual Leave</option><option>Sick Leave</option><option>Emergency Leave</option><option>Other</option><option>Earned Leave</option></select>
 <label>Reason</label><textarea id="leaveReason" rows="3" placeholder="Write leave reason..."></textarea>
 <button class="btn btn-in" onclick="submitLeaveAuto()">Submit Leave Request</button><div id="myLeaves"></div></div>
-<div class="card hidden" id="adminCard"><h3>Admin - All Employees</h3><div id="filterResult"></div><table><thead><tr><th>Name</th><th>Present</th><th>Absent</th><th>Payable</th></tr></thead><tbody id="adminBody"></tbody></table></div>
-<div class="card hidden" id="leaveAdminCard"><h3>Leave Requests - Manager Approval</h3><div id="allLeaves"></div></div>
+<div class="card hidden" id="adminCard"><h3>Admin - All Employees</h3><div id="filterResult"></div><table><thead><tr><th>Name</th><th>Payable</th></tr></thead><tbody id="adminBody"></tbody></table></div>
+<div class="card hidden" id="leaveAdminCard"><h3>Leave Requests - Manager Approval</h3><p style="font-size:12px">Approve madidre Employee Portal nalli 5 sec nalli trigger aagutthe.</p><div id="allLeaves"></div></div>
 </div></div>
+
 <script>
 const FB_PROJECT="probiota-ffa06";
 const FB_BASE=`https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/leaves`;
@@ -53,14 +66,64 @@ const MANAGER_WHATSAPP="918867096961";
 const EMPLOYEES=[{name:'Sanjay',id:'PRO001',sal:15000,role:'Operation Executive',pin:'1001'},{name:'Keerthi',id:'PRO002',sal:21000,role:'Scientist',pin:'1002'},{name:'Sopna',id:'PRO003',sal:13000,role:'Office Cleaner',pin:'1003'},{name:'Laxman',id:'PRO004',sal:2000,role:'Staff',pin:'1004'}];
 let user=null; let allData=JSON.parse(localStorage.getItem('probiota_FINAL')||'{}');
 let leaves=JSON.parse(localStorage.getItem('probiota_leaves')||'[]');
-function fillEmp(){let v=document.getElementById('empSelect').value;if(!v)return;let p=v.split('|');document.getElementById('empName').value=p[0];document.getElementById('empId').value=p[1];document.getElementById('empRole').value=p[3];}
-function loginEmployee(){let id=document.getElementById('empId').value;let pin=document.getElementById('userPin').value;let emp=EMPLOYEES.find(e=>e.id===id);if(!emp||pin!==emp.pin){alert('Wrong PIN');return;}user={name:emp.name,id:emp.id,sal:emp.sal,role:'employee',empRole:emp.role};document.getElementById('loginPage').style.display='none';document.getElementById('dash').classList.remove('hidden');document.getElementById('salName').innerText=user.name;document.getElementById('salMonthly').innerText=user.sal;showMyLeaves();updateUI();}
+function toFields(req){return {fields:{id:{integerValue:String(req.id)},empId:{stringValue:req.empId||""},empName:{stringValue:req.empName||""},from:{stringValue:req.from||""},to:{stringValue:req.to||""},type:{stringValue:req.type||""},reason:{stringValue:req.reason||""},status:{stringValue:req.status||"Pending"},date:{stringValue:req.date||""},managerNote:{stringValue:req.managerNote||""}}};}
+function fromDoc(doc){const f=doc.fields||{};const g=k=>f[k]?.stringValue||f[k]?.integerValue||"";return {_cid:doc.name.split('/').pop(),id:Number(g('id')),empId:g('empId'),empName:g('empName'),from:g('from'),to:g('to'),type:g('type'),reason:g('reason'),status:g('status'),date:g('date'),managerNote:g('managerNote')};}
+async function cloudSaveLeave(req){try{let r=await fetch(FB_BASE,{method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify(toFields(req))});let d=await r.json();return d.name?d.name.split('/').pop():null;}catch(e){return null;}}
+async function cloudLoadLeaves(){try{let r=await fetch(FB_BASE);let d=await r.json();if(!d.documents)return[];return d.documents.map(fromDoc);}catch(e){return[];}}
+async function cloudUpdateLeave(cid,status,note){try{await fetch(FB_BASE+"/"+cid+"?updateMask.fieldPaths=status&updateMask.fieldPaths=managerNote",{method:"PATCH",headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{status:{stringValue:status},managerNote:{stringValue:note||""}}})});}catch(e){}}
+// AUTO TRIGGER - 5 sec ge Cloud check madi, Approved aadre Portal nalli auto update + Salary Cut
+setInterval(async()=>{let mp=document.getElementById('managerApprovalPage');if(mp&&!mp.classList.contains('hidden'))return;let cl=await cloudLoadLeaves();if(cl.length>0){leaves=cl;localStorage.setItem('probiota_leaves',JSON.stringify(leaves));if(user){showMyLeaves();if(user.role==='admin')showAllLeaves();updateUI();}}},5000);
+function fillEmp(){let v=document.getElementById('empSelect').value;if(!v)return;let p=v.split('|');document.getElementById('empName').value=p[0];document.getElementById('empId').value=p[1];document.getElementById('empRole').value=p[3];document.getElementById('adminName').value=p[0];document.getElementById('adminId').value=p[1];}
+function showAdminLogin(){document.getElementById('adminLoginCard').classList.remove('hidden');}
+function loginEmployee(){let id=document.getElementById('empId').value;let pin=document.getElementById('userPin').value;let emp=EMPLOYEES.find(e=>e.id===id);if(!emp||pin!==emp.pin){alert('Wrong PIN');return;}user={name:emp.name,id:emp.id,sal:emp.sal,role:'employee',empRole:emp.role};openDash();}
+function loginAdmin(){let pass=document.getElementById('adminPass').value;if(pass!=="probiota123"){alert('Wrong Admin Password');return;}let emp=EMPLOYEES[0];user={name:emp.name,id:emp.id,sal:emp.sal,role:'admin',empRole:emp.role};openDash();}
+function openDash(){document.getElementById('loginPage').style.display='none';document.getElementById('dash').classList.remove('hidden');document.getElementById('salName').innerText=user.name;document.getElementById('salMonthly').innerText=user.sal;if(user.role==='admin'){document.getElementById('adminCard').classList.remove('hidden');document.getElementById('leaveAdminCard').classList.remove('hidden');showAllLeaves();}showMyLeaves();updateUI();}
 function earnedLeaveDays(id){return leaves.filter(l=>l.empId===id && l.type==='Earned Leave' && l.status==='Approved').reduce((t,l)=>{let s=new Date(l.from),e=new Date(l.to);let c=0;while(s<=e){if(s.getDay()!==0)c++;s.setDate(s.getDate()+1);}return t+c;},0);}
-function updateUI(){let per=user.sal/26;let ed=earnedLeaveDays(user.id);let eCut=ed*per;document.getElementById('earnedDays').innerText=ed;document.getElementById('earnedCut').innerText=Math.round(eCut);document.getElementById('perDay').innerText=Math.round(per);document.getElementById('payable').innerText=Math.round(user.sal-eCut);}
-function checkIn(){alert('Check-In - Location check madbeku, full version nalli ide');}
+function updateUI(){if(!user)return;let per=user.sal/26;let ed=earnedLeaveDays(user.id);let eCut=ed*per;document.getElementById('earnedDays').innerText=ed;document.getElementById('earnedCut').innerText=Math.round(eCut);document.getElementById('perDay').innerText=Math.round(per);document.getElementById('payable').innerText=Math.round(user.sal-eCut);if(user.role==='admin'){document.getElementById('adminBody').innerHTML=EMPLOYEES.map(e=>{let ed2=earnedLeaveDays(e.id);let pay=e.sal-(ed2*(e.sal/26));return `<tr><td>${e.name}</td><td>Rs.${Math.round(pay)}</td></tr>`}).join('');}}
+function checkIn(){alert('Check-In');}
 function checkOut(){alert('Check-Out');}
-async function submitLeaveAuto(){let from=document.getElementById('leaveFrom').value,to=document.getElementById('leaveTo').value,type=document.getElementById('leaveType').value,reason=document.getElementById('leaveReason').value;if(!from||!to||!reason){alert('Fill all');return;}let req={id:Date.now(),empId:user.id,empName:user.name,from,to,type,reason,status:'Pending',date:new Date().toISOString().slice(0,10)};leaves.push(req);localStorage.setItem('probiota_leaves',JSON.stringify(leaves));try{await fetch(FB_BASE,{method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{id:{integerValue:String(req.id)},empId:{stringValue:req.empId},empName:{stringValue:req.empName},from:{stringValue:req.from},to:{stringValue:req.to},type:{stringValue:req.type},reason:{stringValue:req.reason},status:{stringValue:'Pending'},date:{stringValue:req.date},managerNote:{stringValue:''}}})});}catch(e){}alert('Leave Saved! Manager Approve madidmele Earned Leave ge Salary Cut aagutthe');showMyLeaves();}
-function showMyLeaves(){if(!user)return;let my=leaves.filter(l=>l.empId===user.id);document.getElementById('myLeaves').innerHTML=my.map(l=>`<div class="leave-box"><b>${l.from} to ${l.to} - ${l.type}</b><br>${l.reason}<br>Status: <b>${l.status}</b>${l.type==='Earned Leave'&&l.status==='Approved'?'<br>Salary Cut Applied':''}</div>`).join('');}
+async function submitLeaveAuto(){
+let from=document.getElementById('leaveFrom').value,to=document.getElementById('leaveTo').value,type=document.getElementById('leaveType').value,reason=document.getElementById('leaveReason').value;
+if(!from||!to||!reason){alert('Fill all');return;}
+let req={id:Date.now(),empId:user.id,empName:user.name,from,to,type,reason,status:'Pending',date:new Date().toISOString().slice(0,10),managerNote:''};
+let cid=await cloudSaveLeave(req);if(cid)req._cid=cid;leaves.push(req);localStorage.setItem('probiota_leaves',JSON.stringify(leaves));
+let encoded=btoa(unescape(encodeURIComponent(JSON.stringify(req))));
+let site=window.location.origin+window.location.pathname;
+let approveLink=`${site}?leave_action=approve&data=${encoded}`;
+let rejectLink=`${site}?leave_action=reject&data=${encoded}`;
+let text=`LEAVE REQUEST - Probiota Innovations\nEmployee: ${user.name} (${user.id})\nFrom: ${from}\nTo: ${to}\nType: ${type}\nReason: ${reason}\n\nManager - Click to decide:\n✅ APPROVE: ${approveLink}\n❌ REJECT: ${rejectLink}`+(type==='Earned Leave'?`\n\nNOTE: Earned Leave Approved aadre Salary Automatic Cut aagutthe.`:'');
+window.open(`https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(text)}`,'_blank');
+document.getElementById('leaveStatusMsg').innerText='WhatsApp open aaythu - SEND press madi. Manager Approve madidre 5 sec nalli Portal nalli auto Approved aagutthe.';
+alert('Leave Saved! WhatsApp nalli SEND press madi.');
+showMyLeaves();
+}
+function showMyLeaves(){if(!user)return;let my=leaves.filter(l=>l.empId===user.id).sort((a,b)=>b.id-a.id);document.getElementById('myLeaves').innerHTML='<b>My Leave Requests:</b>'+my.map(l=>{let col=l.status==='Approved'?'#22C55E':l.status==='Rejected'?'#F87171':'#FBBF24';return `<div class="leave-box"><b>${l.from} to ${l.to} - ${l.type}</b><br>${l.reason}<br>Status: <b style="color:${col}">${l.status}</b>${l.type==='Earned Leave'&&l.status==='Approved'?'<br><span style="color:#FCA5A5">Salary Cut Applied - Earned Leave</span>':''}</div>`}).join('')||'No leaves';}
+function showAllLeaves(){if(!user||user.role!=='admin')return;document.getElementById('allLeaves').innerHTML=leaves.sort((a,b)=>b.id-a.id).map(l=>{let col=l.status==='Approved'?'#22C55E':l.status==='Rejected'?'#F87171':'#FBBF24';return `<div class="leave-box"><b>${l.empName}</b> - ${l.from} to ${l.to} - ${l.type}<br>${l.reason}<br>Status: <b style="color:${col}">${l.status}</b><br><div style="display:flex;gap:8px;margin-top:8px"><button onclick="approveLeave(${l.id},'Approved')" style="flex:1;padding:10px;border:none;border-radius:10px;background:#22C55E;color:#fff;font-weight:700">Approve</button><button onclick="approveLeave(${l.id},'Rejected')" style="flex:1;padding:10px;border:none;border-radius:10px;background:#DC2626;color:#fff;font-weight:700">Reject</button></div></div>`}).join('')||'No leaves';}
+async function approveLeave(id,status){
+let target=leaves.find(l=>l.id===id);
+leaves=leaves.map(l=>l.id===id?{...l,status}:l);localStorage.setItem('probiota_leaves',JSON.stringify(leaves));
+if(target&&target._cid)await cloudUpdateLeave(target._cid,status,'');
+else{let all=await cloudLoadLeaves();let f=all.find(x=>x.id===id);if(f)await cloudUpdateLeave(f._cid,status,'');}
+alert('Leave '+status+' - Employee Portal nalli 5 sec nalli auto trigger aagutthe'+(target&&target.type==='Earned Leave'&&status==='Approved'?' + Salary Cut Applied!':''));
+showAllLeaves();showMyLeaves();updateUI();
+}
+function checkLeaveLinkAction(){
+let params=new URLSearchParams(window.location.search);let action=params.get('leave_action');let data=params.get('data');if(!action||!data)return;
+document.getElementById('loginPage').style.display='none';document.getElementById('managerApprovalPage').classList.remove('hidden');
+let req;try{req=JSON.parse(decodeURIComponent(escape(atob(data))));}catch(e){alert('Invalid link');return;}
+document.getElementById('managerApprovalResult').innerText=action==='approve'?'Manager pre-selected: APPROVE - Confirm below':'Manager pre-selected: REJECT - Confirm below';
+document.getElementById('managerApprovalDetails').innerHTML=`<b>Employee:</b> ${req.empName} (${req.empId})<br><b>From:</b> ${req.from}<br><b>To:</b> ${req.to}<br><b>Type:</b> ${req.type}<br><b>Reason:</b> ${req.reason}<br><b>Status:</b> Pending`+(req.type==='Earned Leave'?`<br><b style="color:#FCA5A5">Earned Leave - Approved aadre Salary Cut aagutthe</b>`:'');
+async function sendDecision(status){
+document.getElementById('managerApprovalResult').innerText='Leave '+status+' aaythu! WhatsApp nalli SEND press madi. Employee Portal nalli 5 sec nalli auto Approved aagutthe.';
+let all=await cloudLoadLeaves();let found=all.find(x=>x.id===req.id);
+if(found)await cloudUpdateLeave(found._cid,status,'Via Manager Link');else if(req._cid)await cloudUpdateLeave(req._cid,status,'Via Manager Link');
+let msg=`LEAVE ${status} - Probiota\nEmployee: ${req.empName} (${req.empId})\nFrom: ${req.from} To: ${req.to}\nType: ${req.type}\nStatus: ${status}`+(req.type==='Earned Leave'&&status==='Approved'?`\nSalary Cut Applied`:'');
+window.open(`https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+document.getElementById('managerApproveBtn').onclick=()=>sendDecision('Approved');
+document.getElementById('managerRejectBtn').onclick=()=>sendDecision('Rejected');
+}
+checkLeaveLinkAction();
 </script>
 </body>
 </html>
