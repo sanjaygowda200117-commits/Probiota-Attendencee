@@ -4,23 +4,28 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Probiota Innovations - Attendance Portal</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#0A1628;color:#fff;min-height:100vh}
-.app{max-width:500px;margin:0 auto;padding:0 16px 140px 16px}
-.brand{text-align:center;padding:20px 0 6px}
-.brand h1{font-size:38px;letter-spacing:4px}
+.app{max-width:480px;margin:0 auto;padding:0 16px 140px 16px}
+.brand{text-align:center;padding:28px 0 10px}
+.brand h1{font-size:42px;letter-spacing:5px;font-weight:900}
 .brand h1 span{color:#C9A86A}
-.brand h2{font-size:12px;letter-spacing:8px;color:#E8E0D0}
-.brand p{font-size:10px;letter-spacing:2px;color:#C9A86A}
-.card{background:rgba(201,168,106,.12);border:1.5px solid rgba(201,168,106,.4);border-radius:20px;padding:16px;margin-top:14px}
-.btn{width:100%;padding:16px;border:none;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px}
-.btn-in{background:#C9A86A;color:#0A1628}
+.brand h2{font-size:13px;letter-spacing:10px;color:#E8E0D0;font-weight:600}
+.brand p{font-size:10px;letter-spacing:3px;color:#C9A86A;margin-top:6px}
+.card{background:linear-gradient(145deg,#132A4A,#0E2038);border:1.5px solid rgba(201,168,106,.55);border-radius:24px;padding:20px;margin-top:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h3{font-size:18px;margin-bottom:6px}
+.card h2{font-size:34px;color:#fff;margin:6px 0}
+.card p{font-size:13px;color:#CBD5E1;line-height:1.6}
+.btn{width:100%;padding:16px;border:none;border-radius:999px;font-size:16px;font-weight:800;cursor:pointer;margin-top:14px;transition:.2s}
+.btn:active{transform:scale(.98)}
+.btn-in{background:linear-gradient(90deg,#C9A86A,#E8D5A8);color:#0A1628}
 .btn-out{background:#fff;color:#0A1628}
-input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1.5px solid rgba(201,168,106,.4);border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font-size:14px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1.5px solid rgba(201,168,106,.45);border-radius:14px;background:rgba(255,255,255,.95);color:#0A1628;font-size:14px;outline:none}
 select option{color:#0A1628}
-.row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(201,168,106,.25);font-size:14px;margin-top:10px}
+label{font-size:13px;color:#E8D0A0;margin-top:8px;display:block}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(255,255,255,.15);font-size:14px;margin-top:10px}
 .hidden{display:none}
-.leave-box{border:1px solid rgba(201,168,106,.4);border-radius:14px;padding:12px;margin-top:10px}
+.leave-box{border:1px solid rgba(201,168,106,.5);border-radius:16px;padding:13px;margin-top:10px;background:rgba(255,255,255,.05)}
 </style>
 </head>
 <body>
@@ -36,19 +41,19 @@ select option{color:#0A1628}
 <p style="font-size:11px;color:#94A3B8;margin-top:8px">After approval, WhatsApp will open - Press SEND to inform employee.</p>
 </div></div>
 
-<div id="loginPage"><div class="card"><h3>Welcome Back</h3>
+<div id="loginPage"><div class="card"><h3>Welcome Back</h3><p>Select your name and enter PIN to continue.</p>
 <select id="empSelect" onchange="fillEmp()"><option value="">Select Your Name</option><option value="Sanjay|PRO001|15000|Operation Executive">Sanjay - Operation Executive</option><option value="Keerthi|PRO002|21000|Scientist">Keerthi - Scientist</option><option value="Sopna|PRO003|13000|Office Cleaner">Sopna - Office Cleaner</option><option value="Laxman|PRO004|2000|Staff">Laxman - Staff</option></select>
 <input id="empName" readonly placeholder="Name"><input id="empId" readonly placeholder="ID"><input id="empRole" readonly placeholder="Role">
 <input id="userPin" type="password" placeholder="Enter Your PIN">
 <button class="btn btn-in" onclick="loginEmployee()">Login</button>
-<div style="text-align:center;margin-top:10px;font-size:12px;color:#94A3B8;cursor:pointer;text-decoration:underline" onclick="showAdminLogin()">Admin Access</div></div>
+<div style="text-align:center;margin-top:12px;font-size:12px;color:#C9A86A;cursor:pointer;text-decoration:underline" onclick="showAdminLogin()">Admin Access</div></div>
 <div class="card hidden" id="adminLoginCard"><h3>Admin Access</h3><input id="adminName" readonly placeholder="Name"><input id="adminId" readonly placeholder="ID"><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn btn-in" onclick="loginAdmin()">Login As Admin</button></div></div>
 
 <div id="dash" class="hidden">
 <div class="card"><h3>Salary Overview</h3><h2>Rs. <span id="payable">0</span></h2><p>Payable This Month | Per Day Rs. <span id="perDay">0</span></p><p><span id="salName">Sanjay</span> - Monthly Rs. <span id="salMonthly">0</span> | Earned Leave Deduction Rs. <span id="earnedCut">0</span></p>
 <div class="row"><span>Present</span><b><span id="present">0</span> Days</b></div><div class="row"><span>Earned Leave (Approved)</span><b><span id="earnedDays">0</span> Days</b></div>
 <button class="btn btn-out" onclick="checkIn()">Check In</button><button class="btn btn-out" onclick="checkOut()">Check-Out</button></div>
-<div class="card"><h3>Leave Request</h3><p id="leaveStatusMsg">Apply for leave. It will go directly to Manager.</p>
+<div class="card"><h3>Leave Request</h3><p>Apply for leave. It will go directly to Manager.</p>
 <label>From Date</label><input type="date" id="leaveFrom"><label>To Date</label><input type="date" id="leaveTo">
 <label>Leave Type</label>
 <select id="leaveType"><option>Casual Leave</option><option>Sick Leave</option><option>Emergency Leave</option><option>Other</option><option>Earned Leave</option></select>
@@ -91,7 +96,7 @@ let approveLink=`${site}?leave_action=approve&data=${encoded}`;
 let rejectLink=`${site}?leave_action=reject&data=${encoded}`;
 let text=`LEAVE REQUEST - Probiota Innovations\nEmployee: ${user.name} (${user.id})\nFrom: ${from}\nTo: ${to}\nType: ${type}\nReason: ${reason}\n\nManager - Click to decide:\nAPPROVE: ${approveLink}\nREJECT: ${rejectLink}`;
 window.open(`https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(text)}`,'_blank');
-document.getElementById('leaveStatusMsg').innerText='WhatsApp opened - Press SEND to inform manager.';
+document.getElementById('leaveStatusMsg') ? document.getElementById('leaveStatusMsg').innerText='WhatsApp opened - Press SEND to inform manager.' : null;
 alert('Leave Saved. Press SEND in WhatsApp.');
 showMyLeaves();
 }
