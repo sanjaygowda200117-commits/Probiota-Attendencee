@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -127,16 +128,47 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:8px 5px;b
 </div>
 <div class="bottom" id="bottomNav" style="display:none"><div class="nav active"><span>Home</span>Home</div><div class="nav" onclick="showHistory()"><span>Calendar</span>Attendance</div><div class="nav" onclick="scrollToLeave()"><span>Leave</span>Leave</div><div class="nav" onclick="logout()"><span>Profile</span>Profile</div></div>
 <script>
-// ===== FIREBASE AUTO SYNC =====
-const DB_URL = "https://probiota-attendence-default-rtdb.firebaseio.com";
+// ===== FIREBASE FIRESTORE SYNC - probiota-ffa06 =====
+const FB_PROJECT = "probiota-ffa06";
+const FB_BASE = `https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/leaves`;
+function toFields(req){
+  return { fields: {
+    id: { integerValue: String(req.id) },
+    empId: { stringValue: req.empId||"" },
+    empName: { stringValue: req.empName||"" },
+    from: { stringValue: req.from||"" },
+    to: { stringValue: req.to||"" },
+    type: { stringValue: req.type||"" },
+    reason: { stringValue: req.reason||"" },
+    status: { stringValue: req.status||"Pending" },
+    date: { stringValue: req.date||"" },
+    managerNote: { stringValue: req.managerNote||"" }
+  }};
+}
+function fromDoc(doc){
+  const f = doc.fields||{};
+  const g = k => f[k]?.stringValue || f[k]?.integerValue || "";
+  return { _cid: doc.name.split('/').pop(), id: Number(g('id')), empId: g('empId'), empName: g('empName'), from: g('from'), to: g('to'), type: g('type'), reason: g('reason'), status: g('status'), date: g('date'), managerNote: g('managerNote') };
+}
 async function cloudSaveLeave(req){
-  try{ let r=await fetch(DB_URL+"/leaves.json",{method:"POST",body:JSON.stringify(req)}); let d=await r.json(); return d.name; }catch(e){ return null; }
+  try{
+    let r = await fetch(FB_BASE, { method:"POST", headers:{'Content-Type':'application/json'}, body: JSON.stringify(toFields(req)) });
+    let d = await r.json();
+    return d.name ? d.name.split('/').pop() : null;
+  }catch(e){ return null; }
 }
 async function cloudLoadLeaves(){
-  try{ let r=await fetch(DB_URL+"/leaves.json"); let d=await r.json(); if(!d) return []; return Object.entries(d).map(([cid,v])=>({...v,_cid:cid})); }catch(e){ return []; }
+  try{
+    let r = await fetch(FB_BASE);
+    let d = await r.json();
+    if(!d.documents) return [];
+    return d.documents.map(fromDoc);
+  }catch(e){ return []; }
 }
 async function cloudUpdateLeave(cid,status,note){
-  try{ await fetch(DB_URL+"/leaves/"+cid+".json",{method:"PATCH",body:JSON.stringify({status:status,managerNote:note})}); }catch(e){}
+  try{
+    await fetch(FB_BASE+"/"+cid+"?updateMask.fieldPaths=status&updateMask.fieldPaths=managerNote", { method:"PATCH", headers:{'Content-Type':'application/json'}, body: JSON.stringify({ fields: { status:{stringValue:status}, managerNote:{stringValue:note||""} } }) });
+  }catch(e){}
 }
 setInterval(async ()=>{
   let mp=document.getElementById('managerApprovalPage');
@@ -144,7 +176,6 @@ setInterval(async ()=>{
   let cl=await cloudLoadLeaves();
   if(cl.length>0){ leaves=cl; localStorage.setItem('probiota_leaves',JSON.stringify(leaves)); if(user){ showMyLeaves(); if(user.role==='admin') showAllLeaves(); } }
 },5000);
-
 const OFFICE_LAT=12.3667115, OFFICE_LNG=76.5676857, OFFICE_RADIUS_M=100;
 const ADMIN_KEY="U2FsdGVkX1_probiota_admin_2026";
 const MANAGER_WHATSAPP="918867096961";
