@@ -94,17 +94,17 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:8px 5px;b
 <button class="btn btn-in" id="checkInBtn" onclick="checkIn()">Check In</button>
 <button class="btn btn-out" id="checkOutBtn" onclick="checkOut()" style="margin-top:12px">Check-Out</button>
 <p id="msg" style="text-align:center;color:#FCA5A5;font-size:13px;margin-top:8px"></p>
-<div class="card"><div style="display:flex;justify-content:space-between"><h3>Salary Overview</h3></div><h2>Rs. <span id="payable">0</span></h2><p style="color:#C9A86A;font-size:13px">Payable This Month | Per Day Rs. <span id="perDay">0</span></p><p style="font-size:12px;color:#E8E0D0;margin-top:6px"><span id="salName">Sanjay</span> - Monthly Rs. <span id="salMonthly">0</span> | Late Cut Rs. <span id="lateCut">0</span></p>
-<div class="row"><span>Present</span><b><span id="present">0</span> Days</b></div><div class="row"><span>Absent</span><b><span id="absent">0</span> Days</b></div><div class="row"><span>Half / Late</span><b><span id="halfLate">0</span> Days (Late: <span id="late">0</span>)</b></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><h3>Salary Overview</h3></div><h2>Rs. <span id="payable">0</span></h2><p style="color:#C9A86A;font-size:13px">Payable This Month | Per Day Rs. <span id="perDay">0</span></p><p style="font-size:12px;color:#E8E0D0;margin-top:6px"><span id="salName">Sanjay</span> - Monthly Rs. <span id="salMonthly">0</span> | Late Cut Rs. <span id="lateCut">0</span> | Earned Leave Cut Rs. <span id="earnedCut">0</span></p>
+<div class="row"><span>Present</span><b><span id="present">0</span> Days</b></div><div class="row"><span>Absent</span><b><span id="absent">0</span> Days</b></div><div class="row"><span>Half / Late</span><b><span id="halfLate">0</span> Days (Late: <span id="late">0</span>)</b></div><div class="row"><span>Earned Leave (Approved)</span><b><span id="earnedDays">0</span> Days</b></div>
 <button class="btn btn-out" onclick="showHistory()" style="padding:13px;font-size:14px">View My History</button></div>
 <div class="card hidden" id="historyCard"><h3>My History Only</h3><table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody id="historyBody"></tbody></table></div>
 <div class="card">
 <h3>Leave Request</h3>
-<p style="font-size:12px;color:#E8E0D0;margin:6px 0" id="leaveStatusMsg">Apply for leave. It will go directly to Manager.</p>
+<p style="font-size:12px;color:#E8E0D0;margin:6px 0" id="leaveStatusMsg">Apply for leave. It will go directly to Manager. Earned Leave ge Salary Cut aagutthe.</p>
 <label style="font-size:12px">From Date</label><input type="date" id="leaveFrom">
 <label style="font-size:12px">To Date</label><input type="date" id="leaveTo">
 <label style="font-size:12px">Leave Type</label>
-<select id="leaveType"><option>Casual Leave</option><option>Sick Leave</option><option>Emergency Leave</option><option>Other</option></select>
+<select id="leaveType"><option>Casual Leave</option><option>Sick Leave</option><option>Emergency Leave</option><option>Other</option><option>Earned Leave</option></select>
 <label style="font-size:12px">Reason / Matter</label>
 <textarea id="leaveReason" rows="3" placeholder="Write leave reason here..."></textarea>
 <button class="btn btn-in" onclick="submitLeaveAuto()" style="padding:14px;font-size:15px">Submit Leave Request</button>
@@ -123,7 +123,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:8px 5px;b
 <button class="btn btn-out" onclick="exportCSV()" style="margin-top:12px;padding:12px;font-size:13px">Download Salary Report (CSV)</button></div>
 <div class="card hidden" id="leaveAdminCard">
 <h3>Leave Requests - Manager Approval</h3>
-<p style="font-size:12px;color:#E8E0D0;margin:6px 0">Approve / Reject leave. Employee will see status in portal.</p>
+<p style="font-size:12px;color:#E8E0D0;margin:6px 0">Approve / Reject leave. Employee will see status in portal. Earned Leave Approved aadre Salary automatic cut aagutthe.</p>
 <div id="allLeaves"></div>
 </div>
 </div>
@@ -176,7 +176,7 @@ setInterval(async ()=>{
   let mp=document.getElementById('managerApprovalPage');
   if(mp && !mp.classList.contains('hidden')) return;
   let cl=await cloudLoadLeaves();
-  if(cl.length>0){ leaves=cl; localStorage.setItem('probiota_leaves',JSON.stringify(leaves)); if(user){ showMyLeaves(); if(user.role==='admin') showAllLeaves(); } }
+  if(cl.length>0){ leaves=cl; localStorage.setItem('probiota_leaves',JSON.stringify(leaves)); if(user){ showMyLeaves(); if(user.role==='admin') showAllLeaves(); updateUI(); } }
 },5000);
 const OFFICE_LAT=12.3667115, OFFICE_LNG=76.5676857, OFFICE_RADIUS_M=100;
 const ADMIN_KEY="U2FsdGVkX1_probiota_admin_2026";
@@ -197,6 +197,31 @@ function isAbsent(rec){ return !isPresent(rec); }
 function calcStatusFromTimes(inStr, outStr){ let inM = parseTimeToMinutes(inStr); let outM = parseTimeToMinutes(outStr); if(inM===null || outM===null) return 'Invalid - Too Short / Absent'; let worked = outM - inM; if(worked < 30) return 'Invalid - Too Short / Absent'; let morningStart = 9*60+30, morningEnd = 13*60, eveningEnd = 18*60; if(inM <= 10*60 && outM >= eveningEnd - 15 && worked >= 420){ if(inM > morningStart) return 'Late - Present'; return 'Present'; } if(inM >= morningStart && inM < morningEnd && outM <= morningEnd && worked >= 180) return 'Half Day - Morning'; if(inM >= morningEnd && outM >= eveningEnd - 30 && worked >= 180) return 'Half Day - Afternoon'; if(worked >= 180 && worked < 420) return 'Half Day'; return 'Invalid - Too Short / Absent'; }
 function autoMarkAbsent(){ let today=new Date(); for(let i=1;i<=10;i++){let d=new Date();d.setDate(today.getDate()-i);if(d.getDay()===0)continue;let ds=d.toISOString().slice(0,10); EMPLOYEES.forEach(emp=>{let k=emp.id+'_'+ds;let rec=allData[k]; if(!rec){allData[k]={date:ds,name:emp.name,id:emp.id,in:'-',out:'-',status:'Absent',sal:emp.sal,locked:true,auto:true};} });} localStorage.setItem('probiota_FINAL',JSON.stringify(allData)); }
 autoMarkAbsent();
+
+// ===== EARNED LEAVE - AUTOMATIC SALARY CUT LOGIC =====
+// Earned Leave Approved aadre matra cut. Casual / Sick / Emergency / Other ge cut illa.
+// Sunday na count madalla, From-To nalli baro working days matra count.
+function earnedLeaveDaysForRange(empId, rangeFrom, rangeTo){
+  if(!rangeFrom || !rangeTo) return 0;
+  let total = 0;
+  (leaves||[]).forEach(l=>{
+    if(l.empId!==empId) return;
+    if(l.type!=='Earned Leave') return;
+    if(l.status!=='Approved') return;
+    if(!l.from || !l.to) return;
+    let start = l.from > rangeFrom ? l.from : rangeFrom;
+    let end = l.to < rangeTo ? l.to : rangeTo;
+    if(start > end) return;
+    let cur = new Date(start+'T00:00:00');
+    let endD = new Date(end+'T00:00:00');
+    while(cur <= endD){
+      if(cur.getDay()!==0) total++; // Sunday skip
+      cur.setDate(cur.getDate()+1);
+    }
+  });
+  return total;
+}
+
 function openDashboard(){document.getElementById('loginPage').style.display='none';document.getElementById('dash').classList.remove('hidden');document.getElementById('bottomNav').style.display='flex';document.getElementById('showName').innerText=user.name;document.getElementById('showName2').innerText=user.name;document.getElementById('avatarLetter').innerText=user.name[0];document.getElementById('avatarLetter2').innerText=user.name[0];document.getElementById('showRole').innerText=user.empRole;document.getElementById('showId').innerText=user.id;document.getElementById('salName').innerText=user.name;document.getElementById('salMonthly').innerText=user.sal.toLocaleString('en-IN');let h=new Date().getHours();document.getElementById('greet').innerHTML=(h<12?'Good Morning,':h<17?'Good Afternoon,':'Good Evening,')+'<br>'+user.name;if(user.role==='admin'){document.getElementById('adminCard').classList.remove('hidden');document.getElementById('leaveAdminCard').classList.remove('hidden');showAllLeaves();}showMyLeaves();checkLocation();updateUI();setInterval(updateClock,1000);}
 function loginEmployee(){let name=document.getElementById('empName').value.trim(),id=document.getElementById('empId').value.trim(),pin=document.getElementById('userPin').value.trim();if(!name||!id){alert('Select your name');return;}let emp=EMPLOYEES.find(e=>e.id===id);if(pin!==emp.pin){alert('Wrong PIN');return;}user={name:emp.name,id:emp.id,sal:emp.sal,role:'employee',empRole:emp.role};openDashboard();}
 function loginAdmin(){ let name=document.getElementById('adminName').value.trim(),id=document.getElementById('adminId').value.trim(),pass=document.getElementById('adminPass').value; if(!name||!id){alert('Select admin name');return;} if(id!=='PRO001'){alert('Access Denied. Only Admin can login.');return;} let check = pass.length>=6 && pass!== '123456' && pass!== 'password'; if(!check){alert('Wrong Admin Password');return;} let hashed = btoa(pass + ADMIN_KEY); let expected = btoa("probiota123" + ADMIN_KEY); if(hashed!==expected){alert('Wrong Admin Password. Access Denied.');return;} let emp=EMPLOYEES.find(e=>e.id===id);user={name:emp.name,id:emp.id,sal:emp.sal,role:'admin',empRole:emp.role};openDashboard(); }
@@ -207,13 +232,13 @@ function checkLocation(){if(!navigator.geolocation)return;navigator.geolocation.
 function todayKey(){return new Date().toISOString().slice(0,10);}
 function checkIn(){ if(new Date().getDay()===0){alert('Sunday Holiday');return;} let k=user.id+'_'+todayKey();let rec=allData[k]; if(rec && rec.in && rec.in!=='-'){alert('Already Checked-In - Locked');return;} navigator.geolocation.getCurrentPosition(p=>{let dist=getDist(p.coords.latitude,p.coords.longitude,OFFICE_LAT,OFFICE_LNG);if(dist>OFFICE_RADIUS_M){alert('You are '+Math.round(dist)+'m away. Only inside Koorgalli office');return;} let now=new Date(),inStr=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); if(rec && rec.out){allData[k].in=inStr; allData[k].status='In Progress - Waiting for Check-Out';} else {allData[k]={date:todayKey(),name:user.name,id:user.id,in:inStr,out:'',status:'In Progress - Waiting for Check-Out',sal:user.sal,locked:false};} localStorage.setItem('probiota_FINAL',JSON.stringify(allData));alert('Check-In: '+inStr);updateUI();},()=>alert('Allow Location'));}
 function checkOut(){ let k=user.id+'_'+todayKey();let rec=allData[k]; if(!rec || !rec.in || rec.in==='-'){alert('First Check-In madi');return;} if(rec && rec.out && rec.out!=='-'){alert('Already Checked-Out - Locked');return;} navigator.geolocation.getCurrentPosition(p=>{let dist=getDist(p.coords.latitude,p.coords.longitude,OFFICE_LAT,OFFICE_LNG);if(dist>OFFICE_RADIUS_M){alert('Check-Out also only inside office');return;} let now=new Date(),outStr=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); let finalStatus = calcStatusFromTimes(rec.in, outStr); allData[k].out=outStr; allData[k].status=finalStatus; allData[k].locked=true; localStorage.setItem('probiota_FINAL',JSON.stringify(allData)); alert('Check-Out Locked: '+outStr+' - Marked '+finalStatus); updateUI();});}
-function calcForRange(id,sal,from,to){let recs=Object.values(allData).filter(r=>r.id===id&&(!from||r.date>=from)&&(!to||r.date<=to));let pr=recs.filter(r=>isPresent(r) && (r.status.includes('Present')||r.status.includes('Late'))).length,ha=recs.filter(r=>isPresent(r) && r.status.includes('Half')).length,la=recs.filter(r=>isPresent(r) && r.status.includes('Late')).length,ab=recs.filter(r=>isAbsent(r)).length,per=sal/26,cut=Math.floor(la/3)*per,pay=(pr*per)+(ha*per*0.5)-cut;return{present:pr,half:ha,late:la,absent:ab,perDay:per,lateCut:cut,payable:Math.max(0,Math.round(pay)),recs};}
-function calcFor(id,sal){let m=new Date().toISOString().slice(0,7),recs=Object.values(allData).filter(r=>r.id===id&&r.date.startsWith(m));let pr=recs.filter(r=>isPresent(r) && (r.status.includes('Present')||r.status.includes('Late'))).length,ha=recs.filter(r=>isPresent(r) && r.status.includes('Half')).length,la=recs.filter(r=>isPresent(r) && r.status.includes('Late')).length,ab=recs.filter(r=>isAbsent(r)).length,per=sal/26,cut=Math.floor(la/3)*per,pay=(pr*per)+(ha*per*0.5)-cut;return{present:pr,half:ha,late:la,absent:ab,perDay:per,lateCut:cut,payable:Math.max(0,Math.round(pay))};}
-function updateUI(){let k=user.id+'_'+todayKey(),rec=allData[k],ib=document.getElementById('checkInBtn'),ob=document.getElementById('checkOutBtn');if(rec&&rec.in&&rec.in!=='-'){document.getElementById('inTime').innerText=rec.in;if(rec.locked){document.getElementById('inLock').innerHTML='<span class="lock">LOCKED</span>';} }if(rec&&rec.out&&rec.out!=='-'){document.getElementById('outTime').innerText=rec.out;document.getElementById('outLock').innerHTML='<span class="lock">LOCKED</span>';ob.innerText='CHECK-OUT DONE - LOCKED';ob.classList.add('btn-locked');ob.disabled=true;}if(rec&&rec.in&&rec.in!=='-'&&rec.locked){ib.innerText='CHECK-IN DONE - LOCKED';ib.classList.add('btn-locked');ib.disabled=true;}if(rec){document.getElementById('todayStatus').innerText=rec.status;}let c=calcFor(user.id,user.sal);document.getElementById('present').innerText=c.present;document.getElementById('absent').innerText=c.absent;document.getElementById('halfLate').innerText=c.half+c.late;document.getElementById('late').innerText=c.late;document.getElementById('perDay').innerText=Math.round(c.perDay).toLocaleString('en-IN');document.getElementById('lateCut').innerText=Math.round(c.lateCut).toLocaleString('en-IN');document.getElementById('payable').innerText=c.payable.toLocaleString('en-IN');if(user.role==='admin'){document.getElementById('adminBody').innerHTML=EMPLOYEES.map(e=>{let cc=calcFor(e.id,e.sal);return `<tr><td>${e.name}<br><small>${e.role}</small></td><td>${cc.present}</td><td>${cc.absent}</td><td>Rs.${cc.payable.toLocaleString('en-IN')}</td></tr>`}).join('');let tr=Object.values(allData).filter(r=>r.date===todayKey());document.getElementById('adminList').innerHTML='<b>Today All:</b><br>'+(tr.map(r=>`${r.name} - ${r.in} to ${r.out||'--'} - ${r.status}`).join('<br>')||'No check-ins');}}
-function filterReport(){ if(user.role!=='admin'){alert('Only Admin');return;} let from=document.getElementById('fromDate').value,to=document.getElementById('toDate').value,empFilter=document.getElementById('filterEmp').value; if(!from||!to){alert('Select From Date and To Date');return;} let list = empFilter==='ALL' ? EMPLOYEES : EMPLOYEES.filter(e=>e.id===empFilter); let html='<h3 style="font-size:16px;margin-bottom:8px">Report: '+from+' To '+to+'</h3>'; let detailRows=''; list.forEach(e=>{let c=calcForRange(e.id,e.sal,from,to);html+=`<div style="border:1px solid rgba(201,168,106,.4);border-radius:14px;padding:12px;margin-bottom:8px"><b>${e.name} - ${e.role}</b><br>Present: ${c.present} | Absent: ${c.absent} | Half: ${c.half} | Late: ${c.late} | <b>Payable: Rs. ${c.payable.toLocaleString('en-IN')}</b></div>`;detailRows+=c.recs.sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<tr><td>${r.date}</td><td>${r.name}</td><td>${r.in}</td><td>${r.out||'-'}</td><td>${r.status}</td></tr>`).join('');}); document.getElementById('filterResult').innerHTML=html; document.getElementById('adminDetailBody').innerHTML=detailRows||'<tr><td colspan="5">No attendance in selected dates</td></tr>'; }
+function calcForRange(id,sal,from,to){let recs=Object.values(allData).filter(r=>r.id===id&&(!from||r.date>=from)&&(!to||r.date<=to));let pr=recs.filter(r=>isPresent(r) && (r.status.includes('Present')||r.status.includes('Late'))).length,ha=recs.filter(r=>isPresent(r) && r.status.includes('Half')).length,la=recs.filter(r=>isPresent(r) && r.status.includes('Late')).length,ab=recs.filter(r=>isAbsent(r)).length,per=sal/26,cut=Math.floor(la/3)*per;let earnedDays=earnedLeaveDaysForRange(id,from,to);let earnedCut=earnedDays*per;let pay=(pr*per)+(ha*per*0.5)-cut-earnedCut;return{present:pr,half:ha,late:la,absent:ab,perDay:per,lateCut:cut,earnedDays:earnedDays,earnedCut:earnedCut,payable:Math.max(0,Math.round(pay)),recs};}
+function calcFor(id,sal){let m=new Date().toISOString().slice(0,7),recs=Object.values(allData).filter(r=>r.id===id&&r.date.startsWith(m));let pr=recs.filter(r=>isPresent(r) && (r.status.includes('Present')||r.status.includes('Late'))).length,ha=recs.filter(r=>isPresent(r) && r.status.includes('Half')).length,la=recs.filter(r=>isPresent(r) && r.status.includes('Late')).length,ab=recs.filter(r=>isAbsent(r)).length,per=sal/26,cut=Math.floor(la/3)*per;let d=new Date();let from=m+'-01';let to=m+'-'+new Date(d.getFullYear(),d.getMonth()+1,0).getDate().toString().padStart(2,'0');let earnedDays=earnedLeaveDaysForRange(id,from,to);let earnedCut=earnedDays*per;let pay=(pr*per)+(ha*per*0.5)-cut-earnedCut;return{present:pr,half:ha,late:la,absent:ab,perDay:per,lateCut:cut,earnedDays:earnedDays,earnedCut:earnedCut,payable:Math.max(0,Math.round(pay))};}
+function updateUI(){let k=user.id+'_'+todayKey(),rec=allData[k],ib=document.getElementById('checkInBtn'),ob=document.getElementById('checkOutBtn');if(rec&&rec.in&&rec.in!=='-'){document.getElementById('inTime').innerText=rec.in;if(rec.locked){document.getElementById('inLock').innerHTML='<span class="lock">LOCKED</span>';} }if(rec&&rec.out&&rec.out!=='-'){document.getElementById('outTime').innerText=rec.out;document.getElementById('outLock').innerHTML='<span class="lock">LOCKED</span>';ob.innerText='CHECK-OUT DONE - LOCKED';ob.classList.add('btn-locked');ob.disabled=true;}if(rec&&rec.in&&rec.in!=='-'&&rec.locked){ib.innerText='CHECK-IN DONE - LOCKED';ib.classList.add('btn-locked');ib.disabled=true;}if(rec){document.getElementById('todayStatus').innerText=rec.status;}let c=calcFor(user.id,user.sal);document.getElementById('present').innerText=c.present;document.getElementById('absent').innerText=c.absent;document.getElementById('halfLate').innerText=c.half+c.late;document.getElementById('late').innerText=c.late;document.getElementById('perDay').innerText=Math.round(c.perDay).toLocaleString('en-IN');document.getElementById('lateCut').innerText=Math.round(c.lateCut).toLocaleString('en-IN');document.getElementById('earnedCut').innerText=Math.round(c.earnedCut).toLocaleString('en-IN');document.getElementById('earnedDays').innerText=c.earnedDays;document.getElementById('payable').innerText=c.payable.toLocaleString('en-IN');if(user.role==='admin'){document.getElementById('adminBody').innerHTML=EMPLOYEES.map(e=>{let cc=calcFor(e.id,e.sal);return `<tr><td>${e.name}<br><small>${e.role}</small></td><td>${cc.present}</td><td>${cc.absent}</td><td>Rs.${cc.payable.toLocaleString('en-IN')}</td></tr>`}).join('');let tr=Object.values(allData).filter(r=>r.date===todayKey());document.getElementById('adminList').innerHTML='<b>Today All:</b><br>'+(tr.map(r=>`${r.name} - ${r.in} to ${r.out||'--'} - ${r.status}`).join('<br>')||'No check-ins');}}
+function filterReport(){ if(user.role!=='admin'){alert('Only Admin');return;} let from=document.getElementById('fromDate').value,to=document.getElementById('toDate').value,empFilter=document.getElementById('filterEmp').value; if(!from||!to){alert('Select From Date and To Date');return;} let list = empFilter==='ALL' ? EMPLOYEES : EMPLOYEES.filter(e=>e.id===empFilter); let html='<h3 style="font-size:16px;margin-bottom:8px">Report: '+from+' To '+to+'</h3>'; let detailRows=''; list.forEach(e=>{let c=calcForRange(e.id,e.sal,from,to);html+=`<div style="border:1px solid rgba(201,168,106,.4);border-radius:14px;padding:12px;margin-bottom:8px"><b>${e.name} - ${e.role}</b><br>Present: ${c.present} | Absent: ${c.absent} | Half: ${c.half} | Late: ${c.late} | Earned Leave: ${c.earnedDays} Days (Cut Rs.${Math.round(c.earnedCut).toLocaleString('en-IN')}) | <b>Payable: Rs. ${c.payable.toLocaleString('en-IN')}</b></div>`;detailRows+=c.recs.sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<tr><td>${r.date}</td><td>${r.name}</td><td>${r.in}</td><td>${r.out||'-'}</td><td>${r.status}</td></tr>`).join('');}); document.getElementById('filterResult').innerHTML=html; document.getElementById('adminDetailBody').innerHTML=detailRows||'<tr><td colspan="5">No attendance in selected dates</td></tr>'; }
 function adminEdit(){if(user.role!=='admin'){alert('Only Admin');return;}let id=document.getElementById('editEmp').value,d=document.getElementById('editDate').value,inT=document.getElementById('editIn').value,outT=document.getElementById('editOut').value,st=document.getElementById('editStatus').value;if(!id||!d){alert('Select Employee and Date');return;}let e=EMPLOYEES.find(x=>x.id===id),k=id+'_'+d;allData[k]={date:d,name:e.name,id,in:inT||'09:30 AM',out:outT||'06:00 PM',status:st,sal:e.sal,locked:true,editedBy:'Admin'};localStorage.setItem('probiota_FINAL',JSON.stringify(allData));alert('Admin Correction Saved - '+e.name);updateUI();}
 function showHistory(){let el=document.getElementById('historyCard');el.classList.toggle('hidden');let recs=Object.values(allData).filter(r=>r.id===user.id).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('historyBody').innerHTML=recs.map(r=>`<tr><td>${r.date}</td><td>${r.in} <span class="lock">LOCKED</span></td><td>${r.out||'-'}</td><td>${r.status}</td></tr>`).join('');}
-function exportCSV(){let csv='Name,ID,Role,Monthly,Present,Absent,Half,Late,Payable\n';EMPLOYEES.forEach(e=>{let c=calcFor(e.id,e.sal);csv+=`${e.name},${e.id},${e.role},${e.sal},${c.present},${c.absent},${c.half},${c.late},${c.payable}\n`;});let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Probiota-Salary-'+new Date().toISOString().slice(0,10)+'.csv';a.click();}
+function exportCSV(){let csv='Name,ID,Role,Monthly,Present,Absent,Half,Late,EarnedLeaveDays,EarnedLeaveCut,Payable\n';EMPLOYEES.forEach(e=>{let c=calcFor(e.id,e.sal);csv+=`${e.name},${e.id},${e.role},${e.sal},${c.present},${c.absent},${c.half},${c.late},${c.earnedDays},${Math.round(c.earnedCut)},${c.payable}\n`;});let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Probiota-Salary-'+new Date().toISOString().slice(0,10)+'.csv';a.click();}
 
 // ===== LEAVE - FIREBASE AUTO =====
 async function submitLeaveAuto(){
@@ -232,6 +257,7 @@ async function submitLeaveAuto(){
   let approveLink = `${site}?leave_action=approve&data=${encoded}`;
   let rejectLink = `${site}?leave_action=reject&data=${encoded}`;
   let text = `LEAVE REQUEST - Probiota Innovations\nEmployee: ${user.name} (${user.id})\nFrom: ${from}\nTo: ${to}\nType: ${type}\nReason: ${reason}\n\nManager - Click to decide:\n✅ APPROVE: ${approveLink}\n❌ REJECT: ${rejectLink}`;
+  if(type==='Earned Leave'){ text += `\n\nNOTE: Earned Leave Approved aadre Salary Automatic Cut aagutthe.`; }
   let waUrl = `https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(text)}`;
   window.open(waUrl, '_blank');
   document.getElementById('leaveStatusMsg').innerText='WhatsApp open aaythu - SEND press madi.';
@@ -245,7 +271,8 @@ if(!user) return;
 let my = leaves.filter(l=>l.empId===user.id).sort((a,b)=>b.id-a.id);
 document.getElementById('myLeaves').innerHTML = '<b>My Leave Requests:</b>' + (my.map(l=>{
 let color = l.status==='Approved' ? '#22C55E' : l.status==='Rejected' ? '#F87171' : '#FBBF24';
-return `<div class="leave-box"><b>${l.from} to ${l.to} - ${l.type}</b><br>Reason: ${l.reason}<br>Status: <b style="color:${color}">${l.status}</b>${l.managerNote?'<br>Manager Note: '+l.managerNote:''}</div>`;
+let extra = (l.type==='Earned Leave' && l.status==='Approved') ? '<br><span style="color:#FCA5A5;font-size:12px">Salary Cut Applied - Earned Leave</span>' : (l.type==='Earned Leave' ? '<br><span style="font-size:12px">Earned Leave - Approved aadre Salary Cut aagutthe</span>' : '');
+return `<div class="leave-box"><b>${l.from} to ${l.to} - ${l.type}</b><br>Reason: ${l.reason}<br>Status: <b style="color:${color}">${l.status}</b>${l.managerNote?'<br>Manager Note: '+l.managerNote:''}${extra}</div>`;
 }).join('') || '<div style="font-size:12px;color:#E8E0D0;margin-top:6px">No leave requests</div>');
 }
 function showAllLeaves(){
@@ -266,8 +293,8 @@ leaves = leaves.map(l=> l.id===id ? {...l,status,managerNote:note} : l);
 localStorage.setItem('probiota_leaves',JSON.stringify(leaves));
 if(target && target._cid) await cloudUpdateLeave(target._cid,status,note);
 else { let all = await cloudLoadLeaves(); let f=all.find(x=>x.id===id); if(f) await cloudUpdateLeave(f._cid,status,note); }
-alert('Leave '+status+' - Employee ge 5 sec nalli automatic kanutthe');
-showAllLeaves(); showMyLeaves();
+alert('Leave '+status+' - Employee ge 5 sec nalli automatic kanutthe' + (target && target.type==='Earned Leave' && status==='Approved' ? ' + Salary Cut Applied!' : ''));
+showAllLeaves(); showMyLeaves(); updateUI();
 }
 function checkLeaveLinkAction(){
   let params = new URLSearchParams(window.location.search);
@@ -281,14 +308,14 @@ function checkLeaveLinkAction(){
   if(action==='approve') document.getElementById('managerApprovalResult').innerText = 'Manager pre-selected: APPROVE - Confirm below';
   if(action==='reject') document.getElementById('managerApprovalResult').innerText = 'Manager pre-selected: REJECT - Confirm below';
   document.getElementById('managerApprovalDetails').innerHTML =
-    `<b>Employee:</b> ${req.empName} (${req.empId})<br><b>From:</b> ${req.from}<br><b>To:</b> ${req.to}<br><b>Type:</b> ${req.type}<br><b>Reason:</b> ${req.reason}<br><b>Status:</b> Pending`;
+    `<b>Employee:</b> ${req.empName} (${req.empId})<br><b>From:</b> ${req.from}<br><b>To:</b> ${req.to}<br><b>Type:</b> ${req.type}<br><b>Reason:</b> ${req.reason}<br><b>Status:</b> Pending` + (req.type==='Earned Leave' ? `<br><b style="color:#FCA5A5">Earned Leave - Approved aadre Salary Cut aagutthe</b>` : '');
   async function sendDecision(status){
     document.getElementById('managerApprovalResult').innerText = 'Leave '+status+' aaythu! WhatsApp nalli SEND press madi.';
     let all = await cloudLoadLeaves();
     let found = all.find(x=>x.id===req.id);
     if(found) await cloudUpdateLeave(found._cid,status,'Via Manager Link');
     else if(req._cid) await cloudUpdateLeave(req._cid,status,'Via Manager Link');
-    let msg = `LEAVE ${status} - Probiota Innovations\nEmployee: ${req.empName} (${req.empId})\nFrom: ${req.from} To: ${req.to}\nType: ${req.type}\nReason: ${req.reason}\nStatus: ${status}\nManager decided via link.`;
+    let msg = `LEAVE ${status} - Probiota Innovations\nEmployee: ${req.empName} (${req.empId})\nFrom: ${req.from} To: ${req.to}\nType: ${req.type}\nReason: ${req.reason}\nStatus: ${status}\nManager decided via link.` + (req.type==='Earned Leave' && status==='Approved' ? `\nSalary Cut Applied - Earned Leave` : '');
     let waBack = `https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
     window.open(waBack,'_blank');
   }
