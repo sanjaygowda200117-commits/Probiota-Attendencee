@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Probiota Attendance</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f766e">
 <style>
     * { box-sizing: border-box; }
   body { font-family: Arial, sans-serif; background: #eef2f2; margin: 0; padding: 15px; }
@@ -26,7 +24,6 @@
 
 <h1>Probiota Attendance</h1>
 
-<!-- 1. ADD EMPLOYEE -->
 <div class="card">
   <h3>1. Add Employee</h3>
   <label>Employee Name</label>
@@ -36,12 +33,10 @@
   <button class="btn" onclick="addEmployee()">Add Employee</button>
 </div>
 
-<!-- 2. MARK ATTENDANCE -->
 <div class="card">
   <h3>2. Mark Attendance / Leave</h3>
   <label>Select Employee</label>
   <select id="empSelect"></select>
-
   <label>Status</label>
   <select id="status" onchange="toggleLeave()">
     <option value="Present">Present</option>
@@ -60,16 +55,13 @@
   </div>
 
   <button class="btn" onclick="markAttendance()">Save Attendance</button>
-  <p class="note">Earned Leave ge matra Salary Cut aagutthe.<br>Casual / Sick / Unpaid ge Cut agalla.</p>
+  <p class="note">Earned Leave ge matra Salary Cut aagutthe.</p>
 </div>
 
-<!-- 3. LIST -->
 <div class="card">
   <h3>3. Attendance List</h3>
   <table>
-    <thead>
-      <tr><th>Name</th><th>Date</th><th>Status</th><th>Leave</th><th>Final Salary</th></tr>
-    </thead>
+    <thead><tr><th>Name</th><th>Date</th><th>Status</th><th>Leave</th><th>Final Salary</th></tr></thead>
     <tbody id="list"></tbody>
   </table>
   <button class="btn btn-red" onclick="clearAll()">Clear All Data</button>
@@ -83,12 +75,9 @@ function save() {
   localStorage.setItem("probiota_emp", JSON.stringify(employees));
   localStorage.setItem("probiota_rec", JSON.stringify(records));
 }
-
 function toggleLeave() {
-  let s = document.getElementById("status").value;
-  document.getElementById("leaveBox").style.display = (s === "Leave") ? "block" : "none";
+  document.getElementById("leaveBox").style.display = document.getElementById("status").value === "Leave" ? "block" : "none";
 }
-
 function addEmployee() {
   let name = document.getElementById("empName").value.trim();
   let salary = Number(document.getElementById("empSalary").value);
@@ -99,7 +88,6 @@ function addEmployee() {
   document.getElementById("empSalary").value = "";
   alert("Employee Added!");
 }
-
 function markAttendance() {
   let name = document.getElementById("empSelect").value;
   let status = document.getElementById("status").value;
@@ -108,31 +96,23 @@ function markAttendance() {
   if (status !== "Leave") leaveType = "-";
   records.push({ name, status, leaveType, date: new Date().toLocaleDateString() });
   save(); render();
-  alert(status + " Saved! " + (leaveType !== "-" ? leaveType : ""));
+  alert(status + " Saved!");
 }
-
 function calculateSalary(name) {
   let emp = employees.find(e => e.name === name);
   if (!emp) return 0;
   let perDay = emp.salary / 30;
-  // LOGIC: Earned Leave ge matra Cut
   let earnedCount = records.filter(r => r.name === name && r.status === "Leave" && r.leaveType === "Earned Leave").length;
-  let cut = earnedCount * perDay;
-  return Math.round(emp.salary - cut);
+  return Math.round(emp.salary - (earnedCount * perDay));
 }
-
 function render() {
   document.getElementById("empSelect").innerHTML = employees.map(e => `<option>${e.name}</option>`).join("");
-  document.getElementById("list").innerHTML = records.map(r =>
-    `<tr><td>${r.name}</td><td>${r.date}</td><td>${r.status}</td><td>${r.leaveType}</td><td>₹ ${calculateSalary(r.name)}</td></tr>`
-  ).join("");
+  document.getElementById("list").innerHTML = records.map(r => `<tr><td>${r.name}</td><td>${r.date}</td><td>${r.status}</td><td>${r.leaveType}</td><td>₹ ${calculateSalary(r.name)}</td></tr>`).join("");
   toggleLeave();
 }
-
 function clearAll() {
   if (confirm("Ella data delete madona?")) { employees = []; records = []; save(); render(); }
 }
-
 render();
 </script>
 </body>
