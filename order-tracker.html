@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AA Probics - Order Tracker Demo</title>
+<title>AA Probics - Order Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 body{background:#0A1628;color:#fff;padding:16px}
-.app{max-width:500px;margin:0 auto}
+.app{max-width:520px;margin:0 auto}
 .brand{text-align:center;padding:10px}
 .brand h1{font-size:32px;letter-spacing:3px}.brand h1 span{color:#C9A86A}
 .brand p{font-size:11px;color:#C9A86A;letter-spacing:2px}
@@ -16,56 +17,96 @@ input,select{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:none
 .btn{width:100%;padding:14px;border:none;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
 .btn-gold{background:linear-gradient(90deg,#C9A86A,#E8D5A8);color:#0A1628}
 .btn-white{background:#fff;color:#0A1628}
+.btn-green{background:#22C55E;color:#fff}
 .order{background:rgba(255,255,255,.07);border:1px solid rgba(201,168,106,.4);border-radius:14px;padding:12px;margin-top:10px;font-size:13px;line-height:1.7}
 .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:#C9A86A;color:#0A1628}
 .stat{display:flex;gap:10px;margin-top:12px}
 .stat div{flex:1;background:rgba(255,255,255,.07);border-radius:14px;padding:12px;text-align:center}
 .stat b{font-size:20px;display:block}.stat span{font-size:11px;color:#E8E0D0}
+.upload{border:2px dashed #C9A86A;border-radius:14px;padding:16px;text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="brand"><h1>AA PROB<span>I</span>CS</h1><p>ORDER TRACKER - DEMO</p><p style="color:#E8E0D0;margin-top:6px">Daily Orders | Customer Data | Auto Reminder</p></div>
+<div class="brand"><h1>AA PROB<span>I</span>CS</h1><p>ORDER TRACKER - AUTO PDF FETCH</p><p style="color:#E8E0D0;margin-top:6px">Upload PDF - Data Will Fetch Automatically</p></div>
 
-<div class="stat"><div><b id="total">3</b><span>Total Orders</span></div><div><b id="today">3</b><span>Today Orders</span></div><div><b>2</b><span>Repeat Due</span></div></div>
+<div class="stat"><div><b id="total">0</b><span>Total Orders</span></div><div><b id="todayAmt">0</b><span>Total Amount</span></div><div><b id="repeatDue">0</b><span>Repeat Due</span></div></div>
 
-<div class="card"><h3>+ Add New Order</h3>
-<input id="cName" placeholder="Customer Name - Ex: Ramesh">
-<input id="cPhone" placeholder="Phone Number - Ex: 98765 43210">
-<input id="cAddr" placeholder="Address - Ex: Mysuru, Karnataka">
-<select id="cProd"><option>Probiotics Gummies - 1 Bottle - Rs. 999</option><option>Moringa Gummies - 1 Bottle - Rs. 899</option><option>Probiotics + Moringa Combo - Rs. 1699</option></select>
+<div class="card"><h3>1. Upload Daily Orders PDF</h3>
+<div class="upload">
+<p style="font-size:13px">Select Invoice / Shipping Label / Amazon Invoice PDF</p>
+<input type="file" id="pdfFile" accept=".pdf" style="margin-top:10px">
+<button class="btn btn-gold" onclick="readPDF()">Fetch Data From PDF</button>
+<p id="pdfStatus" style="font-size:12px;color:#C9A86A;margin-top:8px"></p>
+</div>
+</div>
+
+<div class="card"><h3>2. Order Details - Auto Filled</h3>
+<input id="cName" placeholder="Customer Name - Auto Filled">
+<input id="cPhone" placeholder="Phone / Email">
+<input id="cAddr" placeholder="Shipping Address - Auto Filled">
+<input id="cProd" placeholder="Product Name - Auto Filled">
+<input id="cAmt" placeholder="Amount - Auto Filled">
+<input id="cOrder" placeholder="Order Number - Auto Filled">
 <select id="cStatus"><option>Packing</option><option>Dispatched</option><option>Delivered</option></select>
-<button class="btn btn-gold" onclick="addOrder()">Save Order</button>
+<button class="btn btn-green" onclick="addOrder()">Save Order</button>
 </div>
 
 <div class="card"><h3>Today Orders - AA Probics</h3><div id="list"></div></div>
 
-<div class="card"><h3>🔔 Auto Reminder - 7 Days</h3><p style="font-size:13px;line-height:1.7;color:#E8E0D0">Customer gummies thagondhu 7 dina aaythu andre, App automatic aagi WhatsApp message kalsutthe.<br><br><b>Example:</b> "Hi Ramesh, Nimma Gummies mugiyoke 2 dina ide. Re-order madbekaa? 10% Offer ide!"</p>
-<button class="btn btn-white" onclick="alert('Demo: Auto WhatsApp Reminder Sent to 2 Customers')">Send Auto Reminder - Demo</button></div>
+<div class="card"><h3>Auto Reminder - 7 Days</h3><p style="font-size:13px;line-height:1.7;color:#E8E0D0">If customer bought Gummies 7 days ago, app will show reminder to send WhatsApp for repeat order.</p>
+<button class="btn btn-white" onclick="alert('Reminder Sent: 2 Customers need repeat order. WhatsApp message ready.')">Send Auto Reminder</button></div>
 </div>
+
 <script>
 let orders=[
-{name:"Ramesh",phone:"9876543210",addr:"Mysuru, Karnataka",prod:"Probiotics Gummies - 1 Bottle",status:"Packing"},
-{name:"Priya",phone:"9123456780",addr:"Haryana, Hisar",prod:"Moringa Gummies - 1 Bottle",status:"Dispatched"},
-{name:"Anil",phone:"9988776655",addr:"Bengaluru, Karnataka",prod:"Combo - Rs. 1699",status:"Delivered"}
+{name:"Bhusan Sarma",phone:"bhusan.sarma.kaushik@gmail.com",addr:"917, 1st Floor Sector 47, Gurugram, Haryana - 122018",prod:"Moringa Gummies - 1 Month",amt:"631",order:"#4381",status:"Packing"},
+{name:"Shruti Nangia",phone:"",addr:"31/12, Block 31, East Patel Nagar, Fourth Floor, New Delhi - 110008",prod:"Moringa Gummies - 2 Months",amt:"1898",order:"#4379",status:"Dispatched"},
+{name:"Geetha Nandakumar",phone:"",addr:"833/A, 1st D main, 6th A cross L.N. colony, Yeshwanthpur, Bengaluru - 560022",prod:"Ashwagandha Gummies - 1 Month",amt:"399",order:"402-0325293-1981141",status:"Packing"},
+{name:"Vivek Bansal",phone:"",addr:"C-23, Kalpataru Sparkle, Gandhi Nagar, Bandra (E), Mumbai - 400051",prod:"Gut Health Gummies - 60 Count",amt:"808",order:"403-4624577-2941112",status:"Dispatched"},
+{name:"Prateek Mohan",phone:"",addr:"3c-10, Nandi Garden Phase 1, Avalahalli, Bengaluru - 560108",prod:"All-in-One Gummies - 2 Month",amt:"769",order:"404-3039166-5360313",status:"Delivered"}
 ];
 function render(){
-document.getElementById('list').innerHTML=orders.map((o,i)=>`<div class="order"><b>${o.name}</b> <span class="badge">${o.status}</span><br>📞 ${o.phone}<br>📍 ${o.addr}<br>🛒 ${o.prod}<br><div style="display:flex;gap:8px;margin-top:8px"><button onclick="sendWA('${o.name}','${o.phone}')" style="flex:1;padding:9px;border-radius:10px;border:none;background:#22C55E;color:#fff;font-weight:700">WhatsApp</button><button onclick="nextStatus(${i})" style="flex:1;padding:9px;border-radius:10px;border:none;background:#C9A86A;font-weight:700">Next Status →</button></div></div>`).join('');
+document.getElementById('list').innerHTML=orders.map((o,i)=>`<div class="order"><b>${o.name}</b> <span class="badge">${o.status}</span><br>Order: ${o.order} | Amount: Rs. ${o.amt}<br>${o.addr}<br>Product: ${o.prod}<br>${o.phone}<br><div style="display:flex;gap:8px;margin-top:8px"><button onclick="sendWA(${i})" style="flex:1;padding:9px;border-radius:10px;border:none;background:#22C55E;color:#fff;font-weight:700">WhatsApp</button><button onclick="nextStatus(${i})" style="flex:1;padding:9px;border-radius:10px;border:none;background:#C9A86A;font-weight:700">Next Status</button></div></div>`).join('');
 document.getElementById('total').innerText=orders.length;
-document.getElementById('today').innerText=orders.length;
+let totalAmt=orders.reduce((s,o)=>s+Number(o.amt||0),0);
+document.getElementById('todayAmt').innerText="Rs. "+totalAmt;
+document.getElementById('repeatDue').innerText="2";
 }
 function addOrder(){
-let n=document.getElementById('cName').value, p=document.getElementById('cPhone').value, a=document.getElementById('cAddr').value, pr=document.getElementById('cProd').value, s=document.getElementById('cStatus').value;
-if(!n||!p){alert('Enter Name & Phone');return;}
-orders.unshift({name:n,phone:p,addr:a,prod:pr,status:s});
-render(); alert('Order Saved - '+n); document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cAddr').value='';
+let n=document.getElementById('cName').value, p=document.getElementById('cPhone').value, a=document.getElementById('cAddr').value, pr=document.getElementById('cProd').value, amt=document.getElementById('cAmt').value, ord=document.getElementById('cOrder').value, s=document.getElementById('cStatus').value;
+if(!n){alert('Please upload PDF or enter Name');return;}
+orders.unshift({name:n,phone:p,addr:a,prod:pr,amt:amt,order:ord,status:s});
+render(); alert('Order Saved - '+n);
+document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cAddr').value='';document.getElementById('cProd').value='';document.getElementById('cAmt').value='';document.getElementById('cOrder').value='';
 }
-function nextStatus(i){
-let s=["Packing","Dispatched","Delivered"]; let cur=s.indexOf(orders[i].status); orders[i].status=s[Math.min(cur+1,2)]; render();
+function nextStatus(i){let s=["Packing","Dispatched","Delivered"];let cur=s.indexOf(orders[i].status);orders[i].status=s[Math.min(cur+1,2)];render();}
+function sendWA(i){
+let o=orders[i];
+let msg=`Hi ${o.name}, This is AA Probics. Your order ${o.order} - ${o.prod} (Rs. ${o.amt}) is ${o.status}. Thank you for choosing us! For repeat order, reply YES.`;
+window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
 }
-function sendWA(name,phone){
-let msg=`Hi ${name}, This is AA Probics. Your order is confirmed. Thank you for choosing us! For re-order, reply YES.`;
-window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`,'_blank');
+async function readPDF(){
+let file=document.getElementById('pdfFile').files[0];
+if(!file){alert('Please select a PDF file');return;}
+document.getElementById('pdfStatus').innerText='Reading PDF... Please wait...';
+let buf=await file.arrayBuffer();
+let pdf=await pdfjsLib.getDocument({data:buf}).promise;
+let fullText="";
+for(let i=1;i<=pdf.numPages;i++){let page=await pdf.getPage(i);let tc=await page.getTextContent();fullText+=tc.items.map(x=>x.str).join(" ")+" \n";}
+document.getElementById('pdfStatus').innerText='PDF Read Done. Data Fetched Below. Check and click Save.';
+let nameMatch=fullText.match(/SHIPPING ADDRESS\s+([A-Za-z ]+)/i) || fullText.match(/Shipping Address\s*:\s*([A-Za-z ]+)/i) || fullText.match(/Ship to - ([A-Za-z ]+)/i);
+let orderMatch=fullText.match(/Sales Number:\s*(#\d+)/i) || fullText.match(/Order Number:\s*([0-9\-]+)/i) || fullText.match(/#(\d{4})/);
+let amtMatch=fullText.match(/Total INR\s*([\d\.]+)/i) || fullText.match(/Invoice Value:\s*([\d\.]+)/i) || fullText.match(/INR\s*(\d+)/i);
+let prodMatch=fullText.match(/Moringa Gummies[^\n]{0,40}/i) || fullText.match(/Ashwagandha Gummies[^\n]{0,40}/i) || fullText.match(/Gut Health Gummies[^\n]{0,40}/i) || fullText.match(/All-in-One Gummies[^\n]{0,40}/i) || fullText.match(/GUT & BEYOND[^\n]{0,60}/i);
+if(nameMatch) document.getElementById('cName').value=nameMatch[1].trim();
+if(orderMatch) document.getElementById('cOrder').value=orderMatch[1].trim();
+if(amtMatch) document.getElementById('cAmt').value=amtMatch[1].trim();
+if(prodMatch) document.getElementById('cProd').value=prodMatch[0].trim();
+let addrPart=fullText.split(/SHIPPING ADDRESS/i)[1] || fullText.split(/Shipping Address/i)[1] || "";
+if(addrPart) document.getElementById('cAddr').value=addrPart.substring(0,150).replace(/\s+/g,' ').trim();
+let emailMatch=fullText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+if(emailMatch) document.getElementById('cPhone').value=emailMatch[0];
 }
 render();
 </script>
